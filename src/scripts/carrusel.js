@@ -148,16 +148,17 @@ async function montar() {
   }
 
   // ---------- Encuadre ----------
+  const TAMANO = 0.9; // tamaño de las cajas respecto a lo que cabría en el hueco
   let ancho = 1, alto = 1, paso3d = 3, visible = 1;
   function medir() {
     ancho = innerWidth; alto = innerHeight;
     render.setSize(ancho, alto, false);
     camara.aspect = ancho / alto;
     const mediaAltura = Math.tan((camara.fov / 2) * Math.PI / 180);
-    // La caja se centra en el hueco entre la cabecera y el pie, y no pasa del 64 % del ancho.
+    // La caja se centra en el hueco entre la cabecera y el pie, y no pasa del 58 % del ancho.
     const arriba = document.querySelector('header').offsetHeight, hueco = alto - arriba - $('pie').offsetHeight;
     const cabe = Math.min(0.62, (hueco * 0.84) / alto);
-    const z = Math.max(2.9 / cabe / 2 / mediaAltura, 2.05 / 0.64 / 2 / (mediaAltura * camara.aspect));
+    const z = Math.max(2.9 / cabe / 2 / mediaAltura, 2.05 / 0.64 / 2 / (mediaAltura * camara.aspect)) / TAMANO;
     const centro = 0.5 - (arriba + hueco / 2) / alto; // cuánto sube el centro del hueco, en altos de pantalla
     camara.position.set(0, -centro * 2 * z * mediaAltura, z);
     visible = 2 * z * mediaAltura * camara.aspect;
@@ -187,7 +188,7 @@ async function montar() {
     g.scale.setScalar(1);
     if (ab > 0.0005) {
       // Abierta: de frente, a todo lo que dé el ancho, con el casete fuera y girando.
-      const e = Math.min(1, (visible * 0.92) / (178 * ESCALA));
+      const e = Math.min(1, (visible * 0.92 * TAMANO) / (178 * ESCALA));
       g.rotation.x = mezcla(g.rotation.x, -0.16 + puntero.sy * 0.26, ab);
       g.rotation.y = mezcla(g.rotation.y, 0.06 + puntero.sx * 0.42, ab);
       g.rotation.z = mezcla(g.rotation.z, 0.015, ab);
