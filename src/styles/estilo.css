@@ -1,6 +1,6 @@
 @font-face{font-family:"Geist Pixel";src:url(../fuentes/geist-pixel/geist-pixel.woff2) format("woff2");font-display:block}
 
-:root{color-scheme:dark;--fondo:#1d1c1f;--tinta:#f1ede4;--suave:#aaa59b;--margen:clamp(16px,1.6vw,28px)}
+:root{color-scheme:dark;--fondo:#000;--tinta:#f1ede4;--suave:#aaa59b;--margen:clamp(16px,1.6vw,28px)}
 [hidden]{display:none!important}
 *{box-sizing:border-box;margin:0;min-width:0}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
@@ -32,7 +32,7 @@ main{bottom:0;align-items:end;grid-template-columns:44px minmax(0,1fr) 44px;padd
 /* Vídeo inverso, como el cursor del Spectrum. */
 @media(hover:hover){#verIndice:hover,#cerrarIndice:hover,#abrir:hover,#ficha:hover,.flecha:hover,#lista button:hover span:first-child{background:var(--tinta);color:var(--fondo);text-decoration:none}}
 
-dialog{width:100%;max-width:none;height:100%;max-height:none;border:0;padding:max(clamp(8px,1.6vh,18px),env(safe-area-inset-top)) var(--margen) 40px;background:rgb(22 21 24/.975);color:inherit;overflow-y:auto;overscroll-behavior:contain}
+dialog{width:100%;max-width:none;height:100%;max-height:none;border:0;padding:max(clamp(8px,1.6vh,18px),env(safe-area-inset-top)) var(--margen) 40px;background:#000;color:inherit;overflow-y:auto;overscroll-behavior:contain}
 dialog::backdrop{background:none}
 .cabeza{display:flex;justify-content:space-between;align-items:center}
 .cabeza h2{font-size:24px;line-height:32px}
