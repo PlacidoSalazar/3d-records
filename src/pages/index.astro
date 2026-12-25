@@ -3,16 +3,16 @@ import '../styles/estilo.css';
 import letra from '../fuentes/geist-pixel/geist-pixel.woff2?url';
 import { juegos } from '../data/juegos.js';
 
-const descripcion = 'Los 50 mejores juegos de ZX Spectrum en un carrusel 3D de casetes.';
+const descripcion = 'Los 100 mejores juegos de ZX Spectrum en un carrusel 3D de casetes.';
 ---
 <!doctype html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>50 juegos de Spectrum</title>
+    <title>100 juegos de Spectrum</title>
     <meta name="description" content={descripcion} />
-    <meta property="og:title" content="50 juegos de Spectrum" />
+    <meta property="og:title" content="100 juegos de Spectrum" />
     <meta property="og:description" content={descripcion} />
     <meta name="theme-color" content="#000000" />
     <link rel="preload" href={letra} as="font" type="font/woff2" crossorigin />
@@ -23,7 +23,7 @@ const descripcion = 'Los 50 mejores juegos de ZX Spectrum en un carrusel 3D de c
 
     <header>
       <button id="verIndice">Índice</button>
-      <h1><button id="inicio" title="Volver al primero">50 juegos de Spectrum</button></h1>
+      <h1><button id="inicio" title="Volver al primero">100 juegos de Spectrum</button></h1>
       <span id="cuenta">1 de {juegos.length}</span>
     </header>
 
@@ -36,6 +36,7 @@ const descripcion = 'Los 50 mejores juegos de ZX Spectrum en un carrusel 3D de c
         </div>
         <div class="acciones">
           <button id="abrir">Abrir la caja</button>
+          <button id="verVideo" hidden>Ver el vídeo</button>
           <a id="ficha" target="_blank" rel="noopener" hidden>Ver la ficha</a>
         </div>
       </div>
@@ -54,6 +55,15 @@ const descripcion = 'Los 50 mejores juegos de ZX Spectrum en un carrusel 3D de c
           <li><button><span>{d.titulo}</span><span>{d.quien}, {d.anio}</span></button></li>
         ))}
       </ol>
+    </dialog>
+
+    <dialog id="video" aria-labelledby="tituloVideo">
+      <div class="cabeza">
+        <h2 id="tituloVideo"></h2>
+        <button id="cerrarVideo">Cerrar</button>
+      </div>
+      <div id="marco"></div>
+      <a id="enYoutube" target="_blank" rel="noopener">Ver en YouTube</a>
     </dialog>
 
     <script>

@@ -1,6 +1,6 @@
-# 50 juegos de Spectrum
+# 100 juegos de Spectrum
 
-Carrusel 3D de casetes con los 50 primeros juegos del [top 100 de Your Sinclair](https://worldofspectrum.net/archive/top-100/). Hecho con Astro y Three.js.
+Carrusel 3D de casetes con el [top 100 de Your Sinclair](https://worldofspectrum.net/archive/top-100/). Hecho con Astro y Three.js.
 
 ```sh
 npm install

@@ -181,7 +181,7 @@ export function crearTaller(anisotropia, reflejo) {
       casete.rotation.set(-0.12 * s, 0, (Math.PI / 2) * (1 - s) - 0.05 * s);
     }
     function girar(da) { bobinas[0].rotation.z -= da; bobinas[1].rotation.z -= da * 1.5; }
-    return { raiz, dentro, tapa, vestir, cargar, sacar, girar };
+    return { raiz, dentro, tapa, casete, vestir, cargar, sacar, girar };
   }
   return { crear, color, anisotropia };
 }

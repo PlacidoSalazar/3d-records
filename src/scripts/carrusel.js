@@ -26,11 +26,31 @@ function mostrar(i) {
   const d = juegos[i];
   $('quien').textContent = `${d.quien} / ${d.anio}`;
   $('titulo').textContent = d.titulo;
-  $('ficha').hidden = !d.enlace;
+  botones();
   if (d.enlace) $('ficha').href = d.enlace;
   history.replaceState(null, '', `#${d.id}`);
   $('cuenta').textContent = `${i + 1} de ${N}`;
   $('lista').querySelectorAll('button').forEach((b, j) => (j === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+}
+// Con la caja abierta, el enlace a la ficha deja su sitio al vídeo.
+function botones() {
+  const d = juegos[actual], conVideo = abierta && !!d.video;
+  $('verVideo').hidden = !conVideo;
+  $('ficha').hidden = conVideo || !d.enlace;
+}
+function verVideo() {
+  const d = juegos[actual];
+  if (!d.video) return;
+  $('tituloVideo').textContent = d.titulo;
+  $('enYoutube').href = `https://www.youtube.com/watch?v=${d.video}`;
+  const marco = document.createElement('iframe');
+  marco.src = `https://www.youtube-nocookie.com/embed/${d.video}?autoplay=1&playsinline=1&rel=0`;
+  marco.title = `Vídeo de ${d.titulo}`;
+  marco.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  marco.allowFullscreen = true;
+  marco.referrerPolicy = 'strict-origin-when-cross-origin';
+  $('marco').replaceChildren(marco);
+  $('video').showModal();
 }
 function ir(n) { meta = n; abrir(false); mostrar(mod(Math.round(n))); }
 const paso = (s) => ir(Math.round(meta) + s);
@@ -42,6 +62,7 @@ function abrir(v) {
   abierta = v;
   $('abrir').textContent = v ? 'Cerrar la caja' : 'Abrir la caja';
   document.body.classList.toggle('abierta', v);
+  botones();
   if (v) alAbrir();
 }
 
@@ -53,9 +74,12 @@ $('cerrarIndice').onclick = () => $('indice').close();
 $('inicio').onclick = () => irAlJuego(0);
 $('anterior').onclick = () => paso(-1);
 $('siguiente').onclick = () => paso(1);
+$('verVideo').onclick = verVideo;
+$('cerrarVideo').onclick = () => $('video').close();
+$('video').onclose = () => $('marco').replaceChildren(); // quita el vídeo para que deje de sonar
 $('abrir').onclick = () => abrir(!abierta);
 addEventListener('keydown', (e) => {
-  if ($('indice').open) return;
+  if ($('indice').open || $('video').open) return;
   if (e.key === 'ArrowLeft') paso(-1);
   else if (e.key === 'ArrowRight') paso(1);
   else if (e.key === 'Escape') abrir(false);
@@ -201,10 +225,12 @@ async function montar() {
   const lienzo = render.domElement, rayo = new T.Raycaster();
   let arrastre = null, giro = 0, temporizador;
   const enPantalla = (e) => new T.Vector2((e.clientX / ancho) * 2 - 1, 1 - (e.clientY / alto) * 2);
+  const dentroDe = (o, grupo) => { while (o && o !== grupo) o = o.parent; return !!o; };
   const tocada = (e) => {
     rayo.setFromCamera(enPantalla(e), camara);
     const h = rayo.intersectObjects(cajas.filter((c) => c.raiz.visible).map((c) => c.raiz), true)[0];
-    return h && cajas.find((c) => { let o = h.object; while (o && o !== c.raiz) o = o.parent; return !!o; });
+    const caja = h && cajas.find((c) => dentroDe(h.object, c.raiz));
+    return caja && { caja, casete: dentroDe(h.object, caja.casete) };
   };
   lienzo.addEventListener('pointerdown', (e) => {
     if (e.button) return;
@@ -232,8 +258,11 @@ async function montar() {
       if (n === a.desde && Math.abs(meta - a.desde) > 0.18) n += Math.sign(meta - a.desde);
       ir(n);
     } else if (e.type === 'pointerup') {
-      const c = tocada(e);
-      if (!c) abrir(false); else if (c.hueco === Math.round(meta)) abrir(!abierta); else ir(c.hueco);
+      const t = tocada(e);
+      if (!t) abrir(false);
+      else if (t.caja.hueco !== Math.round(meta)) ir(t.caja.hueco);
+      else if (abierta && t.casete && juegos[actual].video) verVideo();
+      else abrir(!abierta);
     }
   };
   lienzo.addEventListener('pointerup', soltar);
@@ -268,6 +297,7 @@ async function montar() {
   repartir(POOL);
   document.body.classList.add('lista');
   render.setAnimationLoop((ms) => {
+    if ($('video').open) return; // el vídeo tapa la escena
     paso_t = Math.min(0.05, (ms - antes) / 1000 || 0.016); antes = ms; t += paso_t;
     const k = (v) => (quieto.matches ? 1 : 1 - Math.exp(-paso_t * v));
     mover(paso_t);
