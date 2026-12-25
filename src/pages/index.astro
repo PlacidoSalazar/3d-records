@@ -1,0 +1,67 @@
+---
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '../styles/estilo.css';
+import { juegos } from '../data/juegos.js';
+
+const descripcion = 'Los 50 mejores juegos de ZX Spectrum en un carrusel 3D de casetes.';
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>50 juegos de Spectrum</title>
+    <meta name="description" content={descripcion} />
+    <meta property="og:title" content="50 juegos de Spectrum" />
+    <meta property="og:description" content={descripcion} />
+    <meta name="theme-color" content="#efe9dd" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <canvas id="escena" aria-hidden="true"></canvas>
+
+    <header>
+      <button id="verIndice">Índice</button>
+      <h1>50 juegos de Spectrum</h1>
+      <span id="cuenta">1 de {juegos.length}</span>
+    </header>
+
+    <main>
+      <button id="anterior" class="flecha" aria-label="Juego anterior">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12H4m6-5-6 5 6 5"/></svg>
+      </button>
+      <div id="pie">
+        <div aria-live="polite">
+          <p id="quien"></p>
+          <h2 id="titulo"></h2>
+        </div>
+        <div class="acciones">
+          <button id="abrir">Abrir la caja</button>
+          <a id="ficha" target="_blank" rel="noopener" hidden>Ver la ficha</a>
+        </div>
+      </div>
+      <button id="siguiente" class="flecha" aria-label="Juego siguiente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h18m-6-5 6 5-6 5"/></svg>
+      </button>
+    </main>
+
+    <p id="fallo" hidden>Este navegador no puede mostrar el carrusel en 3D. Abre el índice para ver los juegos.</p>
+
+    <dialog id="indice" aria-labelledby="tituloIndice">
+      <div class="cabeza">
+        <h2 id="tituloIndice">Índice</h2>
+        <button id="cerrarIndice">Cerrar</button>
+      </div>
+      <ol id="lista">
+        {juegos.map((d) => (
+          <li><button><span>{d.titulo}</span><span>{d.quien}, {d.anio}</span></button></li>
+        ))}
+      </ol>
+    </dialog>
+
+    <script>
+      import '../scripts/carrusel.js';
+    </script>
+  </body>
+</html>
