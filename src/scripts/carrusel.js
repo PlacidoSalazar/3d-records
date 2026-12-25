@@ -169,26 +169,27 @@ async function montar() {
   function colocar(c, t) {
     const d = c.hueco - pos, a = Math.abs(d);
     c.raiz.visible = a < LADOS + 0.4;
-    const centro = Math.max(0, 1 - a), ab = apertura * centro;
+    const u = Math.max(0, 1 - a), centro = u * u * (3 - 2 * u), ab = apertura * centro;
+    const sigue = 0.45 + 0.55 * centro; // las vecinas también miran al ratón, pero menos
     const vaiven = quieto.matches ? 0 : 1, f = c.hueco * 1.7;
     const g = c.raiz;
     // La fila sube de izquierda a derecha y cada caja gira un poco más que la anterior.
     g.position.set(
       d * paso3d + Math.sign(d) * Math.min(1, a) * apertura * 2.6,
       d * 0.26 + Math.sin(t * 0.6 + f) * 0.035 * vaiven,
-      -Math.min(a, 1) * 0.35 + Math.max(0, d) * 0.35,
+      (centro - 1) * 0.35 + (d > 0 ? (d * d) / (d + 0.6) : 0) * 0.35,
     );
     g.rotation.set(
-      -0.05 + puntero.sy * 0.14 * centro + Math.sin(t * 0.45 + f) * 0.018 * vaiven,
-      -0.21 - d * 0.1 + puntero.sx * 0.3 * centro + Math.sin(t * 0.38 + f) * 0.025 * vaiven,
-      0.03 + d * 0.035,
+      -0.05 + puntero.sy * 0.46 * sigue + Math.sin(t * 0.45 + f) * 0.018 * vaiven,
+      -0.21 - d * 0.1 + puntero.sx * 0.8 * sigue + Math.sin(t * 0.38 + f) * 0.025 * vaiven,
+      0.03 + d * 0.035 - puntero.sx * puntero.sy * 0.06 * sigue,
     );
     g.scale.setScalar(1);
     if (ab > 0.0005) {
       // Abierta: de frente, a todo lo que dé el ancho, con el casete fuera y girando.
       const e = Math.min(1.08, (visible * 0.92) / (178 * ESCALA));
-      g.rotation.x = mezcla(g.rotation.x, -0.16 + puntero.sy * 0.08, ab);
-      g.rotation.y = mezcla(g.rotation.y, 0.06 + puntero.sx * 0.14, ab);
+      g.rotation.x = mezcla(g.rotation.x, -0.16 + puntero.sy * 0.26, ab);
+      g.rotation.y = mezcla(g.rotation.y, 0.06 + puntero.sx * 0.42, ab);
       g.rotation.z = mezcla(g.rotation.z, 0.015, ab);
       g.position.x = mezcla(g.position.x, 23 * ESCALA * e, ab);
       g.scale.setScalar(mezcla(1, e, ab));
@@ -218,7 +219,6 @@ async function montar() {
     arrastre = { x: e.clientX, desde: meta, movido: false, v: 0, ux: e.clientX, ut: e.timeStamp };
   });
   lienzo.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse') { const p = enPantalla(e); puntero.x = p.x; puntero.y = -p.y; }
     if (!arrastre) { if (e.pointerType === 'mouse') lienzo.style.cursor = tocada(e) ? 'pointer' : 'grab'; return; }
     const dx = e.clientX - arrastre.x;
     if (!arrastre.movido && Math.abs(dx) < 6) return;
@@ -245,7 +245,9 @@ async function montar() {
   };
   lienzo.addEventListener('pointerup', soltar);
   lienzo.addEventListener('pointercancel', soltar);
-  lienzo.addEventListener('pointerleave', () => { puntero.x = puntero.y = 0; });
+  // El giro sigue al ratón por toda la ventana, también sobre los botones.
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { const p = enPantalla(e); puntero.x = p.x; puntero.y = -p.y; } });
+  document.documentElement.addEventListener('pointerleave', () => { puntero.x = puntero.y = 0; });
   lienzo.addEventListener('wheel', (e) => {
     e.preventDefault();
     const bruto = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
@@ -254,10 +256,20 @@ async function montar() {
     meta += Math.max(-0.6, Math.min(0.6, giro / 420));
     mostrar(mod(Math.round(meta)));
     clearTimeout(temporizador);
-    temporizador = setTimeout(() => { if (!arrastre) ir(Math.round(meta)); }, 130);
+    // Al parar la rueda, sigue hacia donde iba en vez de volver atrás.
+    const sentido = Math.sign(giro);
+    temporizador = setTimeout(() => { if (!arrastre) ir(Math.round(meta + sentido * 0.32)); }, 110);
   }, { passive: false });
 
   // ---------- Bucle ----------
+  // Muelle con amortiguación crítica: arranca y frena sin tirones, conserva el impulso y no rebota.
+  let vel = 0;
+  function mover(dt) {
+    if (quieto.matches) { pos = meta; vel = 0; return; }
+    const w = arrastre ? 24 : 5.6, x = pos - meta, c = (vel + w * x) * dt, e = Math.exp(-w * dt);
+    pos = meta + (x + c) * e; vel = (vel - w * c) * e;
+    if (!arrastre && Math.abs(pos - meta) < 1e-4 && Math.abs(vel) < 1e-3) { pos = meta; vel = 0; }
+  }
   let antes = 0, t = 0, paso_t = 0, cargando = 0, pintado = 0;
   alAbrir = () => { cargando = pintado = 0; };
   repartir(POOL);
@@ -265,9 +277,10 @@ async function montar() {
   render.setAnimationLoop((ms) => {
     paso_t = Math.min(0.05, (ms - antes) / 1000 || 0.016); antes = ms; t += paso_t;
     const k = (v) => (quieto.matches ? 1 : 1 - Math.exp(-paso_t * v));
-    pos += (meta - pos) * k(arrastre ? 18 : 5.5);
+    mover(paso_t);
     apertura += ((abierta ? 1 : 0) - apertura) * k(5);
-    puntero.sx += (puntero.x - puntero.sx) * k(4); puntero.sy += (puntero.y - puntero.sy) * k(4);
+    puntero.sx += (puntero.x - puntero.sx) * k(6); puntero.sy += (puntero.y - puntero.sy) * k(6);
+    foco.position.set(-3 + puntero.sx * 6, 5 - puntero.sy * 5, 7);
     repartir(2);
     cajas.forEach((c) => colocar(c, t));
     render.render(escena, camara);
