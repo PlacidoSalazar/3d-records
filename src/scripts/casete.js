@@ -9,6 +9,13 @@ const BISAGRA = [-AN / 2, -FO / 2 + 1];
 
 const hoja = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 
+// Pone la letra al tamaño pedido, o más pequeña si el texto no cabe en el ancho.
+function ajustar(c, texto, tam, ancho) {
+  c.font = `${tam}px "Geist Pixel"`;
+  const w = c.measureText(texto).width;
+  if (w > ancho) c.font = `${Math.floor((tam * ancho) / w)}px "Geist Pixel"`;
+}
+
 function rectangulo(forma, w, h, r, x = 0, y = 0) {
   const a = x - w / 2, b = y - h / 2;
   forma.moveTo(a + r, b); forma.lineTo(a + w - r, b); forma.absarc(a + w - r, b + r, r, -Math.PI / 2, 0);
@@ -21,6 +28,18 @@ const agujero = (x, y, r) => { const p = new T.Path(); p.absarc(x, y, r, 0, Math
 
 // Carcasas de casete: de negras a claras, como las de la época.
 const CARCASAS = ['#1c1c1e', '#e4e0d4', '#2b2b2e', '#8f9296', '#1c1c1e', '#c9c4b6'];
+
+// Sube el contraste de la imagen un 15 %, igual que contrast(1.15) en CSS.
+const CONTRASTE = 1.15;
+function contrastar(material) {
+  material.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      vec3 tono = sRGBTransferOETF(vec4(diffuseColor.rgb, 1.0)).rgb;
+      tono = clamp((tono - 0.5) * ${CONTRASTE.toFixed(2)} + 0.5, 0.0, 1.0);
+      diffuseColor.rgb = sRGBTransferEOTF(vec4(tono, 1.0)).rgb;`);
+  };
+  return material;
+}
 
 export function crearTaller(anisotropia, reflejo) {
   const color = (e) => { const t = new T.CanvasTexture(e); t.colorSpace = T.SRGBColorSpace; t.anisotropy = anisotropia; return t; };
@@ -92,7 +111,7 @@ export function crearTaller(anisotropia, reflejo) {
     contorno(t, AN, AL, FO, 0, 0, 0);
     pon(t, G.frente, M.brillo, 0, 0, FO / 2).renderOrder = 5;
 
-    const mCaratula = est('#fff', { roughness: 0.6 }), mLomo = est('#fff', { roughness: 0.6 }), mEtiqueta = est('#fff', { roughness: 0.8 });
+    const mCaratula = contrastar(est('#fff', { roughness: 0.6 })), mLomo = contrastar(est('#fff', { roughness: 0.6 })), mEtiqueta = est('#fff', { roughness: 0.8 });
     pon(t, G.caratula, mCaratula, 0.4, 0, FO / 2 - 0.7);
     pon(t, G.caratula, est('#1a1a1c', { roughness: 0.9 }), 0.4, 0, FO / 2 - 0.9).rotation.y = Math.PI;
     const costado = pon(t, G.lomo, mLomo, -AN / 2 + 1.3, 0, 0.8); costado.rotation.set(0, -Math.PI / 2, 0); costado.rotateZ(-Math.PI / 2);
@@ -138,18 +157,18 @@ export function crearTaller(anisotropia, reflejo) {
       let c = eLomo.getContext('2d');
       if (lomo) c.drawImage(lomo, 0, 0, 1024, 128);
       else { c.fillStyle = fondo; c.fillRect(0, 0, 1024, 128); c.fillStyle = tinta; c.textBaseline = 'middle';
-      c.font = '400 76px "Instrument Serif"'; c.fillText(j.titulo, 44, 68, 640);
-      c.font = 'italic 400 46px "Instrument Serif"'; c.textAlign = 'right'; c.fillText(j.quien, 980, 70, 270); c.textAlign = 'left'; }
+        ajustar(c, j.titulo, 68, 640); c.fillText(j.titulo, 44, 68);
+        ajustar(c, j.quien, 40, 270); c.textAlign = 'right'; c.fillText(j.quien, 980, 69); c.textAlign = 'left'; }
       mLomo.map.needsUpdate = true;
 
       c = eEtiqueta.getContext('2d');
       c.fillStyle = '#efeadd'; c.fillRect(0, 0, 900, 430);
       ARCOIRIS.forEach((k, n) => { c.fillStyle = k; c.fillRect(0, 366 + n * 16, 900, 16); });
       c.fillStyle = '#1b1a18'; c.textBaseline = 'alphabetic';
-      c.font = '400 88px "Instrument Serif"'; c.fillText(j.titulo, 34, 92, 832);
-      c.font = 'italic 400 38px "Instrument Serif"'; c.fillText(j.quien, 36, 346, 500);
-      c.textAlign = 'right'; c.fillText(String(j.anio), 864, 346); c.textAlign = 'left';
-      c.font = '400 62px "Instrument Serif"'; c.fillText('A', 46, 246);
+      ajustar(c, j.titulo, 80, 832); c.fillText(j.titulo, 34, 94);
+      ajustar(c, j.quien, 34, 500); c.fillText(j.quien, 36, 346);
+      ajustar(c, String(j.anio), 34, 200); c.textAlign = 'right'; c.fillText(String(j.anio), 864, 346); c.textAlign = 'left';
+      ajustar(c, 'A', 60, 80); c.fillText('A', 44, 246);
       mEtiqueta.map.needsUpdate = true;
       cargar(0);
     }

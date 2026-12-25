@@ -1,7 +1,6 @@
 ---
-import '@fontsource/instrument-serif/400.css';
-import '@fontsource/instrument-serif/400-italic.css';
 import '../styles/estilo.css';
+import letra from '../fuentes/geist-pixel/geist-pixel.woff2?url';
 import { juegos } from '../data/juegos.js';
 
 const descripcion = 'Los 50 mejores juegos de ZX Spectrum en un carrusel 3D de casetes.';
@@ -16,6 +15,7 @@ const descripcion = 'Los 50 mejores juegos de ZX Spectrum en un carrusel 3D de c
     <meta property="og:title" content="50 juegos de Spectrum" />
     <meta property="og:description" content={descripcion} />
     <meta name="theme-color" content="#1d1c1f" />
+    <link rel="preload" href={letra} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
@@ -28,9 +28,7 @@ const descripcion = 'Los 50 mejores juegos de ZX Spectrum en un carrusel 3D de c
     </header>
 
     <main>
-      <button id="anterior" class="flecha" aria-label="Juego anterior">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12H4m6-5-6 5 6 5"/></svg>
-      </button>
+      <button id="anterior" class="flecha" aria-label="Juego anterior">←</button>
       <div id="pie">
         <div aria-live="polite">
           <p id="quien"></p>
@@ -41,9 +39,7 @@ const descripcion = 'Los 50 mejores juegos de ZX Spectrum en un carrusel 3D de c
           <a id="ficha" target="_blank" rel="noopener" hidden>Ver la ficha</a>
         </div>
       </div>
-      <button id="siguiente" class="flecha" aria-label="Juego siguiente">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h18m-6-5 6 5-6 5"/></svg>
-      </button>
+      <button id="siguiente" class="flecha" aria-label="Juego siguiente">→</button>
     </main>
 
     <p id="fallo" hidden>Este navegador no puede mostrar el carrusel en 3D. Abre el índice para ver los juegos.</p>

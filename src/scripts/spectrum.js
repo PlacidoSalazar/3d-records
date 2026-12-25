@@ -59,10 +59,9 @@ export function dibujarCaratula(juego) {
     const x = 210 + i * 62; c.moveTo(x + 250, 300); c.lineTo(x + 312, 300); c.lineTo(x - 188 + 62, 808); c.lineTo(x - 188, 808); c.fill();
   });
   c.fillStyle = '#f7d708'; c.fillRect(0, 0, 520, 62);
-  c.fillStyle = '#121213'; [...'SPECTRUM'].forEach((l, i) => { letras(c, l, 36 + i * 60, 16, 4); letras(c, l, 39 + i * 60, 16, 4); });
-  c.fillStyle = '#f4f1e8';
-  const ls = lineas8(juego.titulo, 11), m = Math.max(...ls.map((l) => l.length)), t = Math.min(6, Math.floor(448 / (m * 8)));
-  ls.forEach((l, i) => letras(c, l, 36, 104 + i * 9 * t, t));
-  letras(c, juego.quien.slice(0, 26), 36, 752, 2);
+  c.fillStyle = '#121213'; c.font = '46px "Geist Pixel"'; [...'SPECTRUM'].forEach((l, i) => c.fillText(l, 36 + i * 60, 47));
+  c.fillStyle = '#f4f1e8'; c.font = '84px "Geist Pixel"';
+  lineas8(juego.titulo, 9).forEach((l, i) => c.fillText(l, 34, 158 + i * 82, 452));
+  c.font = '26px "Geist Pixel"'; c.fillText(juego.quien, 36, 772, 448);
   return e;
 }

@@ -92,7 +92,7 @@ async function montar() {
   telon.frustumCulled = false; telon.renderOrder = -10; escena.add(telon);
 
   await Promise.race([
-    Promise.all(['400 40px "Instrument Serif"', 'italic 400 40px "Instrument Serif"'].map((f) => document.fonts.load(f, 'aé'))),
+    document.fonts.load('40px "Geist Pixel"', 'aé'),
     new Promise((r) => setTimeout(r, 2500)),
   ]).catch(() => {});
 
@@ -164,7 +164,7 @@ async function montar() {
     paso3d = Math.min(3.15, Math.max(2.35, visible * 0.42));
     camara.updateProjectionMatrix();
   }
-  new ResizeObserver(medir).observe($('pie')); addEventListener('resize', medir); medir();
+  const vigia = new ResizeObserver(medir); vigia.observe($('pie')); vigia.observe(document.querySelector('header')); addEventListener('resize', medir); medir();
 
   function colocar(c, t) {
     const d = c.hueco - pos, a = Math.abs(d);
@@ -187,7 +187,7 @@ async function montar() {
     g.scale.setScalar(1);
     if (ab > 0.0005) {
       // Abierta: de frente, a todo lo que dé el ancho, con el casete fuera y girando.
-      const e = Math.min(1.08, (visible * 0.92) / (178 * ESCALA));
+      const e = Math.min(1, (visible * 0.92) / (178 * ESCALA));
       g.rotation.x = mezcla(g.rotation.x, -0.16 + puntero.sy * 0.26, ab);
       g.rotation.y = mezcla(g.rotation.y, 0.06 + puntero.sx * 0.42, ab);
       g.rotation.z = mezcla(g.rotation.z, 0.015, ab);
