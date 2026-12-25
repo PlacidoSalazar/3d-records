@@ -24,7 +24,7 @@ const CARCASAS = ['#1c1c1e', '#e4e0d4', '#2b2b2e', '#8f9296', '#1c1c1e', '#c9c4b
 
 export function crearTaller(anisotropia, reflejo) {
   const color = (e) => { const t = new T.CanvasTexture(e); t.colorSpace = T.SRGBColorSpace; t.anisotropy = anisotropia; return t; };
-  const est = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: 0.5, envMap: reflejo, envMapIntensity: 0.05, ...o });
+  const est = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: 0.5, envMap: reflejo, envMapIntensity: 0.012, ...o });
 
   const eRayas = hoja(1024, 1024), cr = eRayas.getContext('2d');
   cr.fillRect(0, 0, 1024, 1024);
@@ -35,10 +35,10 @@ export function crearTaller(anisotropia, reflejo) {
   }
 
   const M = {
-    negro: est('#151517'),
-    clara: est('#8b8c8a', { transparent: true, opacity: 0.36, roughness: 0.15, depthWrite: false, envMapIntensity: 0.12 }),
-    arista: new T.LineBasicMaterial({ color: '#6f7072', transparent: true, opacity: 0.4, depthWrite: false }),
-    brillo: est('#000', { roughness: 0.14, envMapIntensity: 0.05, emissive: '#fff', emissiveMap: color(eRayas), emissiveIntensity: 0.07, blending: T.AdditiveBlending, transparent: true, depthWrite: false }),
+    negro: est('#1b1b1e'),
+    clara: est('#a9adb3', { transparent: true, opacity: 0.2, roughness: 0.15, depthWrite: false, envMapIntensity: 0.12 }),
+    arista: new T.LineBasicMaterial({ color: '#d5d8de', transparent: true, opacity: 0.34, depthWrite: false }),
+    brillo: est('#000', { roughness: 0.14, envMapIntensity: 0.018, emissive: '#fff', emissiveMap: color(eRayas), emissiveIntensity: 0.07, blending: T.AdditiveBlending, transparent: true, depthWrite: false }),
     papel: est('#e8e3d6', { roughness: 0.9, side: T.DoubleSide }),
     bobina: est('#e9e6dc', { roughness: 0.45 }),
     cinta: est('#2a1a14', { roughness: 0.28, envMapIntensity: 0.1 }),

@@ -76,15 +76,17 @@ async function montar() {
   const reflejo = pm.fromScene(new RoomEnvironment(), 0.03).texture;
   escena.add(new T.HemisphereLight('#fff8ea', '#d6cfc2', 1.6));
   const foco = new T.DirectionalLight('#fff6e8', 1.0); foco.position.set(-3, 5, 7); escena.add(foco);
+  // Contraluz frío: separa los cantos negros del fondo.
+  const contra = new T.DirectionalLight('#b9cdf0', 2.6); contra.position.set(7, 3, -1.5); escena.add(contra);
 
-  // Fondo crema con viñeta y un grano mínimo que evita las bandas.
+  // Fondo oscuro con viñeta y un grano mínimo que evita las bandas.
   const telon = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
     depthTest: false, depthWrite: false,
     vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}',
     fragmentShader: `varying vec2 v;
       float r(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
       void main(){float d=length((v-vec2(.45,.56))*vec2(1.,.9));
-        vec3 c=mix(vec3(.953,.933,.894),vec3(.882,.855,.784),smoothstep(.12,.78,d));
+        vec3 c=mix(vec3(.205,.2,.215),vec3(.062,.06,.068),smoothstep(.12,.78,d));
         gl_FragColor=vec4(c+(r(gl_FragCoord.xy)-.5)*.012,1.);}`,
   }));
   telon.frustumCulled = false; telon.renderOrder = -10; escena.add(telon);
