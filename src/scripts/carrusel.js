@@ -50,6 +50,7 @@ $('lista').querySelectorAll('button').forEach((b, i) => {
 });
 $('verIndice').onclick = () => { $('indice').showModal(); $('lista').children[actual]?.firstChild.focus(); };
 $('cerrarIndice').onclick = () => $('indice').close();
+$('inicio').onclick = () => irAlJuego(0);
 $('anterior').onclick = () => paso(-1);
 $('siguiente').onclick = () => paso(1);
 $('abrir').onclick = () => abrir(!abierta);
@@ -152,7 +153,8 @@ async function montar() {
     const centro = 0.5 - (arriba + hueco / 2) / alto; // cuánto sube el centro del hueco, en altos de pantalla
     camara.position.set(0, -centro * 2 * z * mediaAltura, z);
     visible = 2 * z * mediaAltura * camara.aspect;
-    paso3d = Math.min(3.15, Math.max(2.35, visible * 0.42));
+    // Separación entre cajas. En vertical, más aire: las de los lados solo asoman y manda la del centro.
+    paso3d = camara.aspect < 0.8 ? visible * 0.74 : Math.min(3.15, Math.max(2.35, visible * 0.42));
     camara.updateProjectionMatrix();
   }
   const vigia = new ResizeObserver(medir); vigia.observe($('pie')); vigia.observe(document.querySelector('header')); addEventListener('resize', medir); medir();

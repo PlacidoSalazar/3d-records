@@ -13,7 +13,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--tinta);outline-offs
 .lista #escena{opacity:1}
 
 header,main{position:fixed;inset-inline:0;display:grid;grid-template-columns:1fr auto 1fr;padding-inline:max(var(--margen),env(safe-area-inset-left)) max(var(--margen),env(safe-area-inset-right));pointer-events:none}
-header>button,main button,main a{pointer-events:auto}
+header button,main button,main a{pointer-events:auto}
 header{top:0;align-items:center;column-gap:16px;padding-top:max(clamp(8px,1.6vh,18px),env(safe-area-inset-top))}
 h1{text-align:center}
 #verIndice{justify-self:start;text-align:start}
@@ -30,7 +30,7 @@ main{bottom:0;align-items:end;grid-template-columns:44px minmax(0,1fr) 44px;padd
 .sin3d #abrir{display:none}
 
 /* Vídeo inverso, como el cursor del Spectrum. */
-@media(hover:hover){#verIndice:hover,#cerrarIndice:hover,#abrir:hover,#ficha:hover,.flecha:hover,#lista button:hover span:first-child{background:var(--tinta);color:var(--fondo);text-decoration:none}}
+@media(hover:hover){#verIndice:hover,#inicio:hover,#cerrarIndice:hover,#abrir:hover,#ficha:hover,.flecha:hover,#lista button:hover span:first-child{background:var(--tinta);color:var(--fondo);text-decoration:none}}
 
 dialog{width:100%;max-width:none;height:100%;max-height:none;border:0;padding:max(clamp(8px,1.6vh,18px),env(safe-area-inset-top)) var(--margen) 40px;background:#000;color:inherit;overflow-y:auto;overscroll-behavior:contain}
 dialog::backdrop{background:none}
